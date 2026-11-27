@@ -41,8 +41,9 @@ class BaseEmbeddings:
             return 0
         return dot_product / magnitude
 
-OPENAI_API_KEY = "sk-gZZFW6G63FCG3LvoFe700862425e4aF2BbC49495443e93B5"
-OPENAI_BASE_URL = "https://aihubmix.com/v1"
+OPENAI_API_KEY = os.getenv("EMBEDDING_API_KEY") or os.getenv("OPENAI_API_KEY")
+OPENAI_BASE_URL = os.getenv("EMBEDDING_BASE_URL") or "https://api.openai.com/v1"
+EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL") or "text-embedding-3-small"
 
 class OpenAIEmbedding(BaseEmbeddings):
     """
@@ -52,14 +53,16 @@ class OpenAIEmbedding(BaseEmbeddings):
         super().__init__(path, is_api)
         if self.is_api:
             from openai import OpenAI
+            if not OPENAI_API_KEY:
+                raise RuntimeError("未找到 Embedding API Key，请先设置环境变量 EMBEDDING_API_KEY")
             self.client = OpenAI(
                 api_key=OPENAI_API_KEY,
                 base_url=OPENAI_BASE_URL
             )
     
-    def get_embedding(self, text: str, model: str = "text-embedding-3-small") -> List[float]:
+    def get_embedding(self, text: str, model: str = None) -> List[float]:
         if self.is_api:
             text = text.replace("\n", " ")
-            return self.client.embeddings.create(input=[text], model=model).data[0].embedding
+            return self.client.embeddings.create(input=[text], model=model or EMBEDDING_MODEL).data[0].embedding
         else:
             raise NotImplementedError

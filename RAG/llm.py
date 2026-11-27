@@ -8,7 +8,14 @@
 @Version :   1.0
 @Desc    :   Base model class
 '''
-from embeddings import OPENAI_BASE_URL
+import os
+
+from dotenv import load_dotenv, find_dotenv
+
+load_dotenv(find_dotenv())
+
+DEEPSEEK_BASE_URL = os.getenv("DEEPSEEK_BASE_URL") or "https://api.deepseek.com"
+DEEPSEEK_MODEL = os.getenv("DEEPSEEK_MODEL") or "deepseek-chat"
 
 PROMPT_TEMPLATE = {
     "RAG_PROMPT_TEMPLATE": """先对上下文进行内容总结,再使用上下文来回答用户的问题。总是使用中文回答。
@@ -32,16 +39,19 @@ class BaseModel:
         pass
 
 
-class DoubaoLiteModel(BaseModel):
-    def __init__(self, path: str = '', model: str = "Doubao-1.5-lite-32k") -> None:
+class DeepSeekModel(BaseModel):
+    def __init__(self, path: str = '', model: str = None) -> None:
         super().__init__(path)
-        self.model = model
+        self.model = model or DEEPSEEK_MODEL
 
     def chat(self, prompt: str, history: list[dict], content: str) -> str:
         from openai import OpenAI
+        api_key = os.getenv("DEEPSEEK_API_KEY") or os.getenv("OPENAI_API_KEY")
+        if not api_key:
+            raise RuntimeError("未找到 DeepSeek API Key，请先设置环境变量 DEEPSEEK_API_KEY")
         client = OpenAI(
-            api_key="sk-En8qPIGvNTidf5kvE0F44dC4CfC248A384D34428EaF116Bb",
-            base_url=OPENAI_BASE_URL
+            api_key=api_key,
+            base_url=DEEPSEEK_BASE_URL
         )
         history.append({'role': 'user', 'content': PROMPT_TEMPLATE['RAG_PROMPT_TEMPLATE'].format(question=prompt, context=content)})
         response = client.chat.completions.create(

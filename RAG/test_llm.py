@@ -9,8 +9,8 @@
 @Desc    :   Test the llm pipeline
 '''
 
-from llm import DoubaoLiteModel
+from llm import DeepSeekModel
 
 if __name__ == "__main__":
-    model = DoubaoLiteModel()
+    model = DeepSeekModel()
     print(model.chat("大模型是什么？", [], ""))

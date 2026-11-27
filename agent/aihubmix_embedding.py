@@ -13,43 +13,51 @@ from typing import List, Optional
 from langchain_core.embeddings import Embeddings
 from openai import OpenAI
 import logging
+import os
+
+from dotenv import load_dotenv, find_dotenv
+
+load_dotenv(find_dotenv())
 
 logger = logging.getLogger(__name__)
 
 
 class AIHubMixEmbedding(Embeddings):
     """
-    AIHubMix Embedding class that implements LangChain's Embeddings interface
+    OpenAI 兼容接口的 Embedding 实现, 可通过环境变量配置任意服务商
     """
     
     def __init__(
         self,
-        api_key: str = "sk-gZZFW6G63FCG3LvoFe700862425e4aF2BbC49495443e93B5",
-        base_url: str = "https://aihubmix.com/v1",
-        model: str = "text-embedding-3-small",
+        api_key: Optional[str] = None,
+        base_url: Optional[str] = None,
+        model: Optional[str] = None,
         max_retries: int = 3,
         timeout: Optional[float] = None,
         **kwargs
     ):
         """
-        Initialize AIHubMix Embedding client
-        
+        Initialize Embedding client
+
         Args:
-            api_key: AIHubMix API key
-            base_url: AIHubMix API base URL
-            model: Embedding model name
+            api_key: Embedding 服务的 API key, 默认读 EMBEDDING_API_KEY / OPENAI_API_KEY
+            base_url: 服务地址, 默认读 EMBEDDING_BASE_URL
+            model: Embedding 模型名, 默认读 EMBEDDING_MODEL
             max_retries: Maximum number of retries for failed requests
             timeout: Request timeout in seconds
             **kwargs: Additional parameters
         """
         super().__init__(**kwargs)
-        self.api_key = api_key
-        self.base_url = base_url
-        self.model = model
+        self.api_key = api_key or os.getenv("EMBEDDING_API_KEY") or os.getenv("OPENAI_API_KEY")
+        self.base_url = base_url or os.getenv("EMBEDDING_BASE_URL") or "https://api.openai.com/v1"
+        self.model = model or os.getenv("EMBEDDING_MODEL") or "text-embedding-3-small"
         self.max_retries = max_retries
         self.timeout = timeout
-        
-        # Initialize OpenAI client with AIHubMix configuration
+
+        if not self.api_key:
+            raise RuntimeError("未找到 Embedding API Key，请先设置环境变量 EMBEDDING_API_KEY")
+
+        # Initialize OpenAI client with the configured endpoint
         self.client = OpenAI(
             api_key=self.api_key,
             base_url=self.base_url,
@@ -147,17 +155,17 @@ class AIHubMixEmbedding(Embeddings):
     def dimension(self) -> int:
         """
         Get the dimension of the embedding vectors
-        
+
         Returns:
             Dimension of embedding vectors
         """
-        # text-embedding-3-small has 1536 dimensions
-        if "3-small" in self.model:
-            return 1536
-        elif "3-large" in self.model:
+        env_dim = os.getenv("EMBEDDING_DIM")
+        if env_dim:
+            return int(env_dim)
+        model = self.model.lower()
+        if "3-large" in model:
             return 3072
-        elif "ada-002" in self.model:
-            return 1536
-        else:
-            # Default dimension, might need adjustment for other models
-            return 1536
+        if "bge-m3" in model or "bge-large" in model:
+            return 1024
+        # text-embedding-3-small / ada-002 等默认 1536 维
+        return 1536

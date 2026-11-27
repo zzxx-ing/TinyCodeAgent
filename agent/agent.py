@@ -86,5 +86,28 @@ class Agent:
             response += function_call_result
         response, his = self.model.chat(response, his, self.system_prompt)
         return response, his
+
+    def text_completion_stream(self, text, history=[]):
+        """流式执行 ReAct 流程, 逐段返回模型输出、工具结果和最终回答"""
+        text = "\nQuestion:" + text
+
+        first_chunks = []
+        for chunk in self.model.chat_stream(text, history, self.system_prompt):
+            first_chunks.append(chunk)
+            yield chunk
+        first_response = "".join(first_chunks)
+
+        his = history.copy()
+        his.append({"role": "user", "content": text})
+        his.append({"role": "assistant", "content": first_response})
+
+        plugin_name, plugin_args, response = self.parse_latest_plugin_call(first_response)
+        if plugin_name:
+            function_call_result = self.call_plugin(plugin_name, plugin_args)
+            yield function_call_result + "\n\n"
+            response += function_call_result
+
+        for chunk in self.model.chat_stream(response, his, self.system_prompt):
+            yield chunk
     
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 
-from tree_sitter_languages import get_parser
+from tree_sitter_language_pack import get_parser
 
 from tree_sitter import Tree
 from tree_sitter import Node

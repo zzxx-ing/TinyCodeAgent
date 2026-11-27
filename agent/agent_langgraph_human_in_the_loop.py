@@ -1,3 +1,5 @@
+import os
+
 from langgraph.graph import StateGraph, START, END
 from typing_extensions import TypedDict
 from typing import Annotated
@@ -12,7 +14,7 @@ from tavily import TavilyClient
 
 
 main_agent_config = AgentConfig(
-    model_name="Doubao-1.5-lite-32k",
+    model_name="deepseek-chat",
     temperature=0.1,
     max_tokens=4000,
 )
@@ -51,7 +53,7 @@ if __name__ == "__main__":
         try:
             # 初始化 Tavily 客户端
             # 注意：需要设置 TAVILY_API_KEY 环境变量
-            tavily = TavilyClient(api_key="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")
+            tavily = TavilyClient(api_key=os.getenv("TAVILY_API_KEY", ""))
             
             # 执行搜索
             search_result = tavily.search(query, max_results=3)

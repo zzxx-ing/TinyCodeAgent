@@ -63,6 +63,7 @@ TinyCodeBase/
 │   ├── agent_langgraph_human_in_the_loop.py  # 人类在环Agent ⭐
 │   ├── tools.py                           # 工具函数集合
 │   ├── tree_sitter_parser.py              # 代码解析器
+│   ├── web_app.py                         # 轻量 Web 界面
 │   └── test_agent.py                      # Agent测试
 │
 ├── 📊 eval/ - 评估系统
@@ -70,16 +71,6 @@ TinyCodeBase/
 │   ├── inference.py            # 推理引擎
 │   ├── fetch_data.py           # 数据获取
 │   └── data/                   # 评估数据集
-│
-├── 🚀 mvp/ - TinyCodeBase MVP实践 ⭐
-│   ├── models/                 # 数据模型
-│   ├── services/               # 业务服务
-│   ├── routes/                 # 路由配置
-│   └── public/                 # 前端页面
-│
-├── 🛠️ speckit-mvp/ - Spec-Kit工具实践 ⭐
-│   ├── backend/                # 后端服务
-│   └── frontend/               # 前端应用
 │
 └── 📐 specs/ - 项目规格说明
     └── 001-opendeepwiki-ai-ai/ # Spec-Kit实践案例
@@ -132,31 +123,16 @@ python tiny_code_rag.py
 ### 3. 体验Agent系统
 ```bash
 cd agent
-python agent.py                           # ReAct范式Agent
+python test_agent.py                      # 命令行 ReAct Agent
 python agent_langgraph.py                 # LangGraph框架Agent
 python agent_langgraph_human_in_the_loop.py  # 人类在环Agent
 ```
 
-### 4. 体验MVP项目
-
-#### TinyCodeBase MVP
+### 4. 体验 Web 界面
 ```bash
-cd mvp
-npm install
-node app.js
-# 访问 http://localhost:3000
-```
-
-#### Spec-Kit MVP
-```bash
-# 启动后端
-cd speckit-mvp/backend
-npm install
-npm start
-
-# 启动前端（新终端）
-cd speckit-mvp/frontend
-# 使用静态服务器打开 public/index.html
+cd agent
+python web_app.py
+# 浏览器访问 http://127.0.0.1:8000
 ```
 
 详细使用说明请参考各目录下的文档。

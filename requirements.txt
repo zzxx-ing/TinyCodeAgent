@@ -4,13 +4,14 @@ numpy>=1.24.0
 
 # LangGraph and LangChain ecosystem
 langgraph>=0.2.0
+langgraph-checkpoint-sqlite>=3.0.0
 langchain-openai>=0.2.0
 langchain-core>=0.3.0
 typing-extensions>=4.8.0
 
 # Tree-sitter for code parsing
-tree-sitter>=0.20.0
-tree-sitter-languages>=1.9.0
+tree-sitter>=0.23.0
+tree-sitter-language-pack>=1.0.0
 
 # Text processing and document handling
 PyPDF2>=3.0.0
@@ -21,6 +22,7 @@ tiktoken>=0.5.0
 
 # Data processing and utilities
 pandas>=2.0.0
+pyarrow>=14.0.0
 tqdm>=4.65.0
 python-dotenv>=1.0.0
 requests>=2.31.0
@@ -33,6 +35,10 @@ json5>=0.9.0
 
 # Search tools
 tavily-python>=0.3.0
+
+# Web UI
+fastapi>=0.110.0
+uvicorn>=0.29.0
 
 # Development and testing
 pytest>=7.4.0

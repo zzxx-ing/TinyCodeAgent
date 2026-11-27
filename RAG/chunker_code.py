@@ -14,7 +14,7 @@ from os.path import split
 
 from tree_sitter import Tree
 from tree_sitter import Node
-from tree_sitter_languages import get_language, get_parser
+from tree_sitter_language_pack import get_language, get_parser
 
 from dataclasses import dataclass, field
 import re

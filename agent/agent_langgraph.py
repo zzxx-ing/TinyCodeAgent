@@ -15,7 +15,7 @@ from langgraph.store.memory import InMemoryStore
 
 
 main_agent_config = AgentConfig(
-    model_name="Doubao-1.5-lite-32k",
+    model_name="deepseek-chat",
     temperature=0.1,
     max_tokens=4000,
 )
@@ -28,7 +28,7 @@ if __name__ == "__main__":
     memory = SqliteSaver(conn)
 
     embeddings = AIHubMixEmbedding()
-    store = InMemoryStore(index={"embed": embeddings, "dims": 1536})
+    store = InMemoryStore(index={"embed": embeddings, "dims": embeddings.dimension})
 
     namespace = ("users", "memories")
     store.put(  

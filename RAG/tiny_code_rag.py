@@ -11,7 +11,7 @@
 
 import os
 from clone_repository import clone_repository
-from llm import DoubaoLiteModel
+from llm import DeepSeekModel
 from vector_base import VectorStore
 from chunker_code import split_to_segmenmt
 from chunker_text import ReadFiles
@@ -46,7 +46,7 @@ if __name__ == "__main__":
         vector_store.persist()
 
     # 2. get the llm model
-    model = DoubaoLiteModel()
+    model = DeepSeekModel()
 
     # 3. wite user input, this is the main loop, with history
     history = []
